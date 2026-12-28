@@ -287,7 +287,9 @@ class Diagnosis:
             return [(known, installed.get(known))]
         if needed := self._declared_provider(name):
             return [(needed, installed.get(needed))]
-        if self.failure.kind == "module" and self.env and self.env.sites:
+        if self.failure.kind == "module" and (
+            not self.failure.asked or (self.env and self.env.sites)
+        ):
             return []  # nothing shows what this name belongs to, so do not guess
         self.guessed = True
         return [(name, None)]

@@ -27,6 +27,8 @@ class Cli:
             "PIP_INDEX_URL": index.url,
             "PYTHONWARNINGS": "always",
         }
+        if "SYSTEMROOT" in os.environ:  # Windows has no network without it
+            self.env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
 
     def __call__(
         self, *args: str, stdin: str | bytes = b"", **env: str
@@ -39,6 +41,7 @@ class Cli:
         )  # fmt: skip
         out, err = done.stdout.decode("utf-8", "replace"), done.stderr.decode("utf-8", "replace")
         assert "Traceback (most recent call last)" not in err.replace("BOOM", "")
+        out, err = out.replace("\r\n", "\n"), err.replace("\r\n", "\n")
         return subprocess.CompletedProcess(args, done.returncode, out, err)
 
 

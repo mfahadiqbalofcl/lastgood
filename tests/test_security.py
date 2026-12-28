@@ -59,6 +59,26 @@ def test_tool_names_from_paths_are_checked(name: str) -> None:
     assert install_command("a<1", None, failure) == 'python -m pip install "a<1"'
 
 
+@pytest.mark.parametrize("env", [None, Environment([], "3.12")])
+def test_a_tool_that_is_not_installed_here_is_not_named(env: Environment | None) -> None:
+    """The log could name a package of the attacker as the tool to install."""
+    for folder in ("uv/tools", "pipx/venvs"):
+        failure = Failure("name", "a", "b", paths=(f"/h/{folder}/evil/lib/a.py",))
+        command = install_command("a<1", env, failure)
+        assert "evil" not in command
+        assert "<tool>" in command
+
+
+@pytest.mark.parametrize("env", [None, Environment([], "3.12")])
+def test_a_missing_module_is_not_turned_into_a_package(
+    index: FakeIndex, client: Client, env: Environment | None
+) -> None:
+    index.history("reqeusts", "reqeusts", {"1.0": "", "2.0": ""})
+    for module in ("reqeusts", "reqeusts.api"):
+        report = Diagnosis(Failure("module", module), env, client).run()
+        assert (report.status, report.fixes) == ("not-installed", [])
+
+
 def test_control_codes_from_a_server(tmp_path: Path) -> None:
     server = socket.create_server(("127.0.0.1", 0))
 

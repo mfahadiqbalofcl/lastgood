@@ -29,13 +29,12 @@ def install_command(
         # in the user's environment changes nothing.
         return (
             f"echo {quoted} > build-constraints.txt\n"
-            "python -m pip install --build-constraint build-constraints.txt PACKAGE"
+            "python -m pip install --build-constraint build-constraints.txt <package>"
         )
     for path in failure.paths:
-        parts = re.split(r"[\\/]", path)
-        if tool := _folder_after(parts, "pipx", "venvs"):
+        if tool := _tool(path, env, "pipx", "venvs"):
             return f"pipx inject --force {tool} {quoted}"
-        if tool := _folder_after(parts, "uv", "tools"):
+        if tool := _tool(path, env, "uv", "tools"):
             return f"uv tool install --force {tool} --with {quoted}"
     if not force and (add := _project_command(env)):
         return f"{add} {quoted}"
@@ -43,6 +42,19 @@ def install_command(
     if env and _uses_uv(env):
         return f"uv pip install {'--reinstall --no-deps ' if force else ''}{quoted}"
     return f"python -m pip install {reinstall}{quoted}"
+
+
+def _tool(path: str, env: Environment | None, first: str, second: str) -> str | None:
+    """The tool that *path* belongs to.
+
+    The path comes from the log, which a stranger may have written, and the command would
+    install whatever it names. So the name is only used if that tool is installed here.
+    """
+    name = _folder_after(re.split(r"[\\/]", path), first, second)
+    if name is None:
+        return None
+    here = [_folder_after(list(site.parts), first, second) for site in env.sites] if env else []
+    return name if name in here else "<tool>"
 
 
 def _folder_after(parts: list[str], first: str, second: str) -> str | None:
