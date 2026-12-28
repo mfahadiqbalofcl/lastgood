@@ -9,7 +9,7 @@ metadata:
 
 # Fix a Python import error
 
-`lastgood` reads the releases of a package as text and reports which release removed a name, the last version that has it, and the install command. It never installs or runs anything. If `lastgood` is not on the PATH, use `uvx --from git+https://github.com/mfahadiqbalofcl/lastgood lastgood` in its place.
+`lastgood` reads the releases of a package as text and reports which release removed a name, the last version that has it, and the install command. It never installs or runs anything. If `lastgood` is not on the PATH, use `uvx lastgood` in its place.
 
 ## When something fails on an import
 

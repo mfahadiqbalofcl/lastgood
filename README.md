@@ -24,12 +24,12 @@ Checked 9 of 99 releases. Nothing was installed or run.
 ## Install
 
 ```sh
-uv tool install git+https://github.com/mfahadiqbalofcl/lastgood
+uv tool install lastgood
 # or
-pipx install git+https://github.com/mfahadiqbalofcl/lastgood
+pipx install lastgood
 ```
 
-Not on PyPI yet. `lastgood` needs Python 3.10 or newer to run. The project you are fixing can use a different one.
+`lastgood` needs Python 3.10 or newer to run. The project you are fixing can use a different one.
 
 ## Use
 
@@ -66,7 +66,7 @@ It understands these errors, in plain tracebacks, pytest output and coloured log
 There is also an MCP server, which needs Python 3.11 or newer:
 
 ```sh
-uv tool install "lastgood[mcp] @ git+https://github.com/mfahadiqbalofcl/lastgood"
+uv tool install "lastgood[mcp]"
 ```
 
 ```json
@@ -108,7 +108,7 @@ Answers are cached in `~/.cache/lastgood`, or `%LOCALAPPDATA%\lastgood` on Windo
 
 - Releases are read from the package index when you ask.
 - What each Python version added or removed comes from typeshed, in the copy inside the newest mypy release.
-- Which package provides a module (`cv2` is `opencv-python`) comes from [import_names.json](src/lastgood/import_names.json). A monthly job rebuilds it from the most used packages on PyPI and opens a pull request.
+- Which package provides a module (`cv2` is `opencv-python`) comes from [import_names.json](https://github.com/mfahadiqbalofcl/lastgood/blob/main/src/lastgood/import_names.json). A monthly job rebuilds it from the most used packages on PyPI and opens a pull request.
 
 ## Safety
 
